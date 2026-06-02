@@ -1,0 +1,6 @@
+.dart_tool/
+.omx/
+build/
+coverage/
+.DS_Store
+pubspec.lock
