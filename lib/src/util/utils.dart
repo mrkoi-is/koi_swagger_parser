@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:yaml/yaml.dart';
 
+/// Dart reserved words and built-in identifiers unsafe for generated names.
 const Set<String> dartKeywords = {
   'abstract',
   'as',
@@ -88,6 +89,7 @@ const List<String> _knownSnakeCaseAcronyms = <String>[
   'uuid',
 ];
 
+/// Splits mixed-case, snake-case, kebab-case, and punctuated input into words.
 List<String> splitWords(String input) {
   final normalized = input
       .replaceAllMapped(
@@ -111,6 +113,7 @@ List<String> splitWords(String input) {
       .toList(growable: false);
 }
 
+/// Converts [input] to a valid UpperCamelCase Dart identifier.
 String toPascalCase(String input) {
   final words = splitWords(input);
   if (words.isEmpty) {
@@ -127,6 +130,7 @@ String toPascalCase(String input) {
   return sanitizeIdentifier(value, fallback: 'GeneratedValue');
 }
 
+/// Converts [input] to a valid lowerCamelCase Dart identifier.
 String toCamelCase(String input) {
   final pascal = toPascalCase(input);
   if (pascal.isEmpty) {
@@ -136,6 +140,7 @@ String toCamelCase(String input) {
   return sanitizeIdentifier(value, fallback: 'generatedValue');
 }
 
+/// Converts [input] to a lowercase snake_case file or directory name.
 String toSnakeCase(String input) {
   final words = _mergeSnakeCaseAcronyms(splitWords(input));
   if (words.isEmpty) {
@@ -187,6 +192,7 @@ class _SnakeCaseAcronymMatch {
   final int endIndex;
 }
 
+/// Removes invalid Dart identifier characters and applies [fallback] as needed.
 String sanitizeIdentifier(String raw, {required String fallback}) {
   var value = raw.replaceAll(RegExp(r'[^A-Za-z0-9_]'), '');
   if (value.isEmpty) {
@@ -201,6 +207,7 @@ String sanitizeIdentifier(String raw, {required String fallback}) {
   return value;
 }
 
+/// Escapes [value] for inclusion in a single-quoted generated Dart literal.
 String escapeDartString(String value) {
   return value
       .replaceAll('\\', r'\\')
@@ -208,6 +215,7 @@ String escapeDartString(String value) {
       .replaceAll('\n', r'\n');
 }
 
+/// Converts a YAML or ordinary map into a string-keyed Dart map.
 Map<String, dynamic> yamlToMap(dynamic value) {
   if (value is YamlMap) {
     return value.map(
@@ -224,6 +232,7 @@ Map<String, dynamic> yamlToMap(dynamic value) {
   return <String, dynamic>{};
 }
 
+/// Recursively converts YAML collection nodes into ordinary Dart values.
 dynamic yamlValueToDynamic(dynamic value) {
   if (value is YamlMap || value is Map) {
     return yamlToMap(value);
@@ -236,6 +245,7 @@ dynamic yamlValueToDynamic(dynamic value) {
   return value;
 }
 
+/// Recursively overlays [override] values on a copy of [base].
 Map<String, dynamic> deepMergeMaps(
   Map<String, dynamic> base,
   Map<String, dynamic> override,
@@ -253,10 +263,49 @@ Map<String, dynamic> deepMergeMaps(
   return result;
 }
 
+/// Whether [value] is an absolute HTTP or HTTPS URL.
 bool isHttpUrl(String value) {
   return value.startsWith('http://') || value.startsWith('https://');
 }
 
+/// Matches an exact value, a shell-style glob (`*`, `?`, `**`), or a regular
+/// expression prefixed with `regex:`.
+bool matchesPattern(String value, String pattern) {
+  if (pattern.startsWith('regex:')) {
+    return RegExp(pattern.substring('regex:'.length)).hasMatch(value);
+  }
+  if (!pattern.contains('*') && !pattern.contains('?')) {
+    return value == pattern;
+  }
+
+  final buffer = StringBuffer('^');
+  var index = 0;
+  while (index < pattern.length) {
+    final character = pattern[index];
+    if (character == '*') {
+      final isDouble = index + 1 < pattern.length && pattern[index + 1] == '*';
+      buffer.write(isDouble ? '.*' : r'[^/]*');
+      index += isDouble ? 2 : 1;
+      continue;
+    }
+    if (character == '?') {
+      buffer.write(r'[^/]');
+      index += 1;
+      continue;
+    }
+    buffer.write(RegExp.escape(character));
+    index += 1;
+  }
+  buffer.write(r'$');
+  return RegExp(buffer.toString()).hasMatch(value);
+}
+
+/// Whether [value] matches at least one entry in [patterns].
+bool matchesAnyPattern(String value, List<String>? patterns) {
+  return patterns?.any((pattern) => matchesPattern(value, pattern)) ?? false;
+}
+
+/// Decodes a JSON or YAML document whose root must be an object.
 Map<String, dynamic> decodeStructuredDocument(String content) {
   final trimmed = content.trimLeft();
   if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
@@ -264,13 +313,13 @@ Map<String, dynamic> decodeStructuredDocument(String content) {
     if (decoded is Map<String, dynamic>) {
       return decoded;
     }
-    throw const FormatException('OpenAPI 根节点必须是对象。');
+    throw const FormatException('The OpenAPI document root must be an object.');
   }
 
   final yaml = loadYaml(content);
   final mapped = yamlToMap(yaml);
   if (mapped.isEmpty) {
-    throw const FormatException('无法解析 OpenAPI 文档内容。');
+    throw const FormatException('Unable to parse the OpenAPI document.');
   }
   return mapped;
 }

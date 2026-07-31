@@ -149,7 +149,7 @@ formatting:
         p.join(outputDir, 'api_models', 'request', 'upload_meta.dart'),
       ).readAsStringSync();
       expect(metaFile, contains('class KoiUploadMeta'));
-      expect(metaFile, contains("@JsonKey(name: 'album_id')"));
+      expect(metaFile, contains("@JsonKey(name: 'album_id',"));
     });
   });
 

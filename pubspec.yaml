@@ -1,9 +1,13 @@
 name: koi_swagger_parser
-description: OpenAPI 3.1 parser and Koi-style Dart API generator for Retrofit + Freezed projects.
-version: 0.1.0
+description: Generates Retrofit and Freezed Dart/Flutter clients from OpenAPI 3.0 and 3.1 documents.
+version: 0.2.0
 homepage: https://github.com/mrkoi-is/koi_swagger_parser
 repository: https://github.com/mrkoi-is/koi_swagger_parser
 issue_tracker: https://github.com/mrkoi-is/koi_swagger_parser/issues
+documentation: https://pub.dev/documentation/koi_swagger_parser/latest/
+
+executables:
+  koi_swagger_parser:
 
 topics:
   - openapi
@@ -17,6 +21,7 @@ environment:
 
 dependencies:
   args: ^2.7.0
+  crypto: ^3.0.7
   http: ^1.5.0
   path: ^1.9.1
   yaml: ^3.1.3

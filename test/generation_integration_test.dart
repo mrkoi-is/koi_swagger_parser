@@ -97,7 +97,7 @@ formatting:
       final materialResponse = File(
         p.join(outputDir, 'api_models', 'result', 'material_response.dart'),
       ).readAsStringSync();
-      expect(materialResponse, contains("@JsonKey(name: 'store_id')"));
+      expect(materialResponse, contains("@JsonKey(name: 'store_id',"));
       expect(materialResponse, contains('required int storeId'));
 
       final sharedError = File(
